@@ -2,6 +2,7 @@ import librosa
 import matplotlib.pyplot as plt
 from pathlib import Path
 
+
 # Analysis parameters
 SAMPLE_RATE = 16000
 N_MFCC = 13
@@ -9,14 +10,15 @@ N_FFT = 1024
 HOP_LENGTH = 512
 WINDOW = "hann"
 
+
 # File paths
 FILE_1 = "data/recording_1.wav"
 FILE_2 = "data/recording_2.wav"
 RESULTS_DIR = Path("results")
 
 
+# Load an audio recording as a mono signal
 def load_audio(file_path):
-    """Load an audio recording as a mono signal."""
     return librosa.load(
         file_path,
         sr=SAMPLE_RATE,
@@ -24,16 +26,16 @@ def load_audio(file_path):
     )
 
 
+# Display basic audio recording information
 def print_audio_info(signal, sr, name):
-    """Display basic audio recording information."""
     print(f"\n{name}:")
     print(f"Sample rate: {sr} Hz")
     print(f"Number of samples: {len(signal)}")
     print(f"Duration: {len(signal) / sr:.3f} s")
 
 
+# Extract MFCC features from an audio signal
 def extract_mfcc(signal, sr):
-    """Extract MFCC features from an audio signal."""
     return librosa.feature.mfcc(
         y=signal,
         sr=sr,
@@ -44,15 +46,15 @@ def extract_mfcc(signal, sr):
     )
 
 
+# Display the dimensions of MFCC matrixes
 def print_mfcc_info(mfcc_1, mfcc_2):
-    """Display the dimensions of MFCC matrices."""
     print("\nMFCC shapes:")
     print(f"Recording 1: {mfcc_1.shape}")
     print(f"Recording 2: {mfcc_2.shape}")
 
 
+# Visualize and save MFCC features
 def plot_mfcc(mfcc_1, mfcc_2):
-    """Visualize and save MFCC features."""
     fig, axes = plt.subplots(
         2, 1,
         figsize=(12, 8),
@@ -86,8 +88,8 @@ def plot_mfcc(mfcc_1, mfcc_2):
     )
 
 
+# Calculate DTW distance and optimal warping path
 def calculate_dtw(mfcc_1, mfcc_2):
-    """Calculate DTW distance and optimal warping path."""
     D, wp = librosa.sequence.dtw(
         X=mfcc_1,
         Y=mfcc_2,
@@ -100,8 +102,8 @@ def calculate_dtw(mfcc_1, mfcc_2):
     return D, wp, dtw_distance, normalized_distance
 
 
+# Display DTW analysis results
 def print_dtw_info(D, wp, dtw_distance, normalized_distance):
-    """Display DTW analysis results."""
     print("\nDTW results:")
     print(f"Cost matrix shape: {D.shape}")
     print(f"Warping path length: {len(wp)}")
@@ -109,8 +111,8 @@ def print_dtw_info(D, wp, dtw_distance, normalized_distance):
     print(f"Normalized DTW distance: {normalized_distance:.4f}")
 
 
+# Visualize and save the optimal DTW warping path
 def plot_dtw(D, wp):
-    """Visualize and save the optimal DTW warping path."""
     fig, ax = plt.subplots(figsize=(10, 8))
 
     image = ax.imshow(
@@ -146,7 +148,7 @@ def plot_dtw(D, wp):
 
 
 def main():
-    """Execute the speech analysis pipeline."""
+    # Execute the speech analysis pipeline
     RESULTS_DIR.mkdir(exist_ok=True)
 
     # Load audio recordings
