@@ -99,8 +99,12 @@ D, wp = librosa.sequence.dtw(
 # Calculate DTW distance
 dtw_distance = D[-1, -1]
 
+# Calculate normalized DTW distance
+normalized_distance = dtw_distance / len(wp)
+
 # Display DTW results
 print("\nDTW results:")
 print(f"Cost matrix shape: {D.shape}")
 print(f"Warping path length: {len(wp)}")
 print(f"DTW distance: {dtw_distance:.4f}")
+print(f"Normalized DTW distance: {normalized_distance:.4f}")
