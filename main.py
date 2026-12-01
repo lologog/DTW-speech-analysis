@@ -108,3 +108,32 @@ print(f"Cost matrix shape: {D.shape}")
 print(f"Warping path length: {len(wp)}")
 print(f"DTW distance: {dtw_distance:.4f}")
 print(f"Normalized DTW distance: {normalized_distance:.4f}")
+
+# Visualize the optimal DTW warping path
+fig, ax = plt.subplots(figsize=(10, 8))
+
+image = ax.imshow(
+    D,
+    origin="lower",
+    aspect="auto",
+    cmap="viridis"
+)
+
+ax.plot(
+    wp[:, 1],
+    wp[:, 0],
+    color="red",
+    linewidth=2,
+    label="Optimal warping path"
+)
+
+ax.set_title("DTW accumulated cost matrix and optimal warping path")
+ax.set_xlabel("Recording 2 - Frame index")
+ax.set_ylabel("Recording 1 - Frame index")
+
+fig.colorbar(image, ax=ax, label="Accumulated cost")
+ax.legend(loc="upper left")
+
+plt.tight_layout()
+plt.savefig("results/dtw_warping_path.png", dpi=300)
+plt.show()
