@@ -46,7 +46,7 @@ def extract_mfcc(signal, sr):
     )
 
 
-# Display the dimensions of MFCC matrixes
+# Display the dimensions of MFCC matrices
 def print_mfcc_info(mfcc_1, mfcc_2):
     print("\nMFCC shapes:")
     print(f"Recording 1: {mfcc_1.shape}")
