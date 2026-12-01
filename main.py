@@ -1,4 +1,5 @@
 import librosa
+import matplotlib.pyplot as plt
 
 # Analysis parameters
 SAMPLE_RATE = 16000
@@ -49,3 +50,41 @@ mfcc_2 = librosa.feature.mfcc(
 print("\nMFCC shapes:")
 print(f"Recording 1: {mfcc_1.shape}")
 print(f"Recording 2: {mfcc_2.shape}")
+
+# Visualize MFCC features
+fig, axes = plt.subplots(
+    2, 1, figsize=(12, 8),
+    layout="constrained"
+)
+
+vmin = min(mfcc_1.min(), mfcc_2.min())
+vmax = max(mfcc_1.max(), mfcc_2.max())
+
+axes[0].imshow(
+    mfcc_1,
+    aspect="auto",
+    origin="lower",
+    cmap="viridis",
+    vmin=vmin,
+    vmax=vmax
+)
+axes[0].set_title("MFCC - Recording 1")
+axes[0].set_xlabel("Frame index")
+axes[0].set_ylabel("MFCC coefficient")
+
+image = axes[1].imshow(
+    mfcc_2,
+    aspect="auto",
+    origin="lower",
+    cmap="viridis",
+    vmin=vmin,
+    vmax=vmax
+)
+axes[1].set_title("MFCC - Recording 2")
+axes[1].set_xlabel("Frame index")
+axes[1].set_ylabel("MFCC coefficient")
+
+fig.colorbar(image, ax=axes, label="MFCC value")
+
+plt.savefig("results/mfcc_comparison.png", dpi=300)
+plt.show()
