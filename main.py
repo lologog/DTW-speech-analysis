@@ -1,5 +1,6 @@
 import librosa
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 # Analysis parameters
 SAMPLE_RATE = 16000
@@ -8,132 +9,173 @@ N_FFT = 1024
 HOP_LENGTH = 512
 WINDOW = "hann"
 
-# Audio file paths
+# File paths
 FILE_1 = "data/recording_1.wav"
 FILE_2 = "data/recording_2.wav"
+RESULTS_DIR = Path("results")
 
-# Load audio recordings
-signal_1, sr_1 = librosa.load(FILE_1, sr=SAMPLE_RATE, mono=True)
-signal_2, sr_2 = librosa.load(FILE_2, sr=SAMPLE_RATE, mono=True)
 
-# Display recording information
-print("Recording 1:")
-print(f"Sample rate: {sr_1} Hz")
-print(f"Number of samples: {len(signal_1)}")
-print(f"Duration: {len(signal_1) / sr_1:.3f} s")
+def load_audio(file_path):
+    """Load an audio recording as a mono signal."""
+    return librosa.load(
+        file_path,
+        sr=SAMPLE_RATE,
+        mono=True
+    )
 
-print("\nRecording 2:")
-print(f"Sample rate: {sr_2} Hz")
-print(f"Number of samples: {len(signal_2)}")
-print(f"Duration: {len(signal_2) / sr_2:.3f} s")
 
-# Extract MFCC features
-mfcc_1 = librosa.feature.mfcc(
-    y=signal_1,
-    sr=sr_1,
-    n_mfcc=N_MFCC,
-    n_fft=N_FFT,
-    hop_length=HOP_LENGTH,
-    window=WINDOW
-)
+def print_audio_info(signal, sr, name):
+    """Display basic audio recording information."""
+    print(f"\n{name}:")
+    print(f"Sample rate: {sr} Hz")
+    print(f"Number of samples: {len(signal)}")
+    print(f"Duration: {len(signal) / sr:.3f} s")
 
-mfcc_2 = librosa.feature.mfcc(
-    y=signal_2,
-    sr=sr_2,
-    n_mfcc=N_MFCC,
-    n_fft=N_FFT,
-    hop_length=HOP_LENGTH,
-    window=WINDOW
-)
 
-# Display MFCC dimentions
-print("\nMFCC shapes:")
-print(f"Recording 1: {mfcc_1.shape}")
-print(f"Recording 2: {mfcc_2.shape}")
+def extract_mfcc(signal, sr):
+    """Extract MFCC features from an audio signal."""
+    return librosa.feature.mfcc(
+        y=signal,
+        sr=sr,
+        n_mfcc=N_MFCC,
+        n_fft=N_FFT,
+        hop_length=HOP_LENGTH,
+        window=WINDOW
+    )
 
-# Visualize MFCC features
-fig, axes = plt.subplots(
-    2, 1, figsize=(12, 8),
-    layout="constrained"
-)
 
-vmin = min(mfcc_1.min(), mfcc_2.min())
-vmax = max(mfcc_1.max(), mfcc_2.max())
+def print_mfcc_info(mfcc_1, mfcc_2):
+    """Display the dimensions of MFCC matrices."""
+    print("\nMFCC shapes:")
+    print(f"Recording 1: {mfcc_1.shape}")
+    print(f"Recording 2: {mfcc_2.shape}")
 
-axes[0].imshow(
-    mfcc_1,
-    aspect="auto",
-    origin="lower",
-    cmap="viridis",
-    vmin=vmin,
-    vmax=vmax
-)
-axes[0].set_title("MFCC - Recording 1")
-axes[0].set_xlabel("Frame index")
-axes[0].set_ylabel("MFCC coefficient")
 
-image = axes[1].imshow(
-    mfcc_2,
-    aspect="auto",
-    origin="lower",
-    cmap="viridis",
-    vmin=vmin,
-    vmax=vmax
-)
-axes[1].set_title("MFCC - Recording 2")
-axes[1].set_xlabel("Frame index")
-axes[1].set_ylabel("MFCC coefficient")
+def plot_mfcc(mfcc_1, mfcc_2):
+    """Visualize and save MFCC features."""
+    fig, axes = plt.subplots(
+        2, 1,
+        figsize=(12, 8),
+        layout="constrained"
+    )
 
-fig.colorbar(image, ax=axes, label="MFCC value")
+    vmin = min(mfcc_1.min(), mfcc_2.min())
+    vmax = max(mfcc_1.max(), mfcc_2.max())
 
-plt.savefig("results/mfcc_comparison.png", dpi=300)
-plt.show()
+    for index, mfcc in enumerate([mfcc_1, mfcc_2]):
+        image = axes[index].imshow(
+            mfcc,
+            aspect="auto",
+            origin="lower",
+            cmap="viridis",
+            vmin=vmin,
+            vmax=vmax
+        )
 
-# Calculate Dynamic Time Warping
-D, wp = librosa.sequence.dtw(
-    X=mfcc_1,
-    Y=mfcc_2,
-    metric="euclidean"
-)
+        axes[index].set_title(
+            f"MFCC - Recording {index + 1}"
+        )
+        axes[index].set_xlabel("Frame index")
+        axes[index].set_ylabel("MFCC coefficient")
 
-# Calculate DTW distance
-dtw_distance = D[-1, -1]
+    fig.colorbar(image, ax=axes, label="MFCC value")
 
-# Calculate normalized DTW distance
-normalized_distance = dtw_distance / len(wp)
+    fig.savefig(
+        RESULTS_DIR / "mfcc_comparison.png",
+        dpi=300
+    )
 
-# Display DTW results
-print("\nDTW results:")
-print(f"Cost matrix shape: {D.shape}")
-print(f"Warping path length: {len(wp)}")
-print(f"DTW distance: {dtw_distance:.4f}")
-print(f"Normalized DTW distance: {normalized_distance:.4f}")
 
-# Visualize the optimal DTW warping path
-fig, ax = plt.subplots(figsize=(10, 8))
+def calculate_dtw(mfcc_1, mfcc_2):
+    """Calculate DTW distance and optimal warping path."""
+    D, wp = librosa.sequence.dtw(
+        X=mfcc_1,
+        Y=mfcc_2,
+        metric="euclidean"
+    )
 
-image = ax.imshow(
-    D,
-    origin="lower",
-    aspect="auto",
-    cmap="viridis"
-)
+    dtw_distance = D[-1, -1]
+    normalized_distance = dtw_distance / len(wp)
 
-ax.plot(
-    wp[:, 1],
-    wp[:, 0],
-    color="red",
-    linewidth=2,
-    label="Optimal warping path"
-)
+    return D, wp, dtw_distance, normalized_distance
 
-ax.set_title("DTW accumulated cost matrix and optimal warping path")
-ax.set_xlabel("Recording 2 - Frame index")
-ax.set_ylabel("Recording 1 - Frame index")
 
-fig.colorbar(image, ax=ax, label="Accumulated cost")
-ax.legend(loc="upper left")
+def print_dtw_info(D, wp, dtw_distance, normalized_distance):
+    """Display DTW analysis results."""
+    print("\nDTW results:")
+    print(f"Cost matrix shape: {D.shape}")
+    print(f"Warping path length: {len(wp)}")
+    print(f"DTW distance: {dtw_distance:.4f}")
+    print(f"Normalized DTW distance: {normalized_distance:.4f}")
 
-plt.tight_layout()
-plt.savefig("results/dtw_warping_path.png", dpi=300)
-plt.show()
+
+def plot_dtw(D, wp):
+    """Visualize and save the optimal DTW warping path."""
+    fig, ax = plt.subplots(figsize=(10, 8))
+
+    image = ax.imshow(
+        D,
+        origin="lower",
+        aspect="auto",
+        cmap="viridis"
+    )
+
+    ax.plot(
+        wp[:, 1],
+        wp[:, 0],
+        color="red",
+        linewidth=2,
+        label="Optimal warping path"
+    )
+
+    ax.set_title(
+        "DTW accumulated cost matrix and optimal warping path"
+    )
+    ax.set_xlabel("Recording 2 - Frame index")
+    ax.set_ylabel("Recording 1 - Frame index")
+
+    fig.colorbar(image, ax=ax, label="Accumulated cost")
+    ax.legend(loc="upper left")
+
+    fig.tight_layout()
+
+    fig.savefig(
+        RESULTS_DIR / "dtw_warping_path.png",
+        dpi=300
+    )
+
+
+def main():
+    """Execute the speech analysis pipeline."""
+    RESULTS_DIR.mkdir(exist_ok=True)
+
+    # Load audio recordings
+    signal_1, sr_1 = load_audio(FILE_1)
+    signal_2, sr_2 = load_audio(FILE_2)
+
+    # Display audio information
+    print_audio_info(signal_1, sr_1, "Recording 1")
+    print_audio_info(signal_2, sr_2, "Recording 2")
+
+    # Extract MFCC features
+    mfcc_1 = extract_mfcc(signal_1, sr_1)
+    mfcc_2 = extract_mfcc(signal_2, sr_2)
+
+    print_mfcc_info(mfcc_1, mfcc_2)
+
+    # Calculate DTW
+    D, wp, dtw_distance, normalized_distance = calculate_dtw(
+        mfcc_1, mfcc_2
+    )
+
+    print_dtw_info(D, wp, dtw_distance, normalized_distance)
+
+    # Visualize results
+    plot_mfcc(mfcc_1, mfcc_2)
+    plot_dtw(D, wp)
+
+    plt.show()
+
+
+if __name__ == "__main__":
+    main()
