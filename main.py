@@ -88,3 +88,19 @@ fig.colorbar(image, ax=axes, label="MFCC value")
 
 plt.savefig("results/mfcc_comparison.png", dpi=300)
 plt.show()
+
+# Calculate Dynamic Time Warping
+D, wp = librosa.sequence.dtw(
+    X=mfcc_1,
+    Y=mfcc_2,
+    metric="euclidean"
+)
+
+# Calculate DTW distance
+dtw_distance = D[-1, -1]
+
+# Display DTW results
+print("\nDTW results:")
+print(f"Cost matrix shape: {D.shape}")
+print(f"Warping path length: {len(wp)}")
+print(f"DTW distance: {dtw_distance:.4f}")
